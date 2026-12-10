@@ -966,12 +966,12 @@ function loadConfigNamed(){
   var c=configs[n];
   return '<div class="cfg-list-item" data-cfg="'+esc(n)+'" onclick="doLoadConfigV1(this.dataset.cfg)">'+
     '<div><div class="cfg-list-item-name">'+esc(n)+'</div><div class="cfg-list-item-date">Saved: '+esc(c.savedAt||'')+'</div></div>'+
-    '<button class="cfg-list-item-exp" title="Download this config as a file to share" onclick="event.stopPropagation();doExportConfigV1(this.closest(\'.cfg-list-item\').dataset.cfg)">\u2B07</button>'+
+    '<button class="cfg-list-item-exp" title="Download this config as an Excel file to share" onclick="event.stopPropagation();doExportConfigV1(this.closest(\'.cfg-list-item\').dataset.cfg)">\u2B07</button>'+
     '<button class="cfg-list-item-del" title="Delete" onclick="event.stopPropagation();doDeleteConfigV1(this.closest(\'.cfg-list-item\').dataset.cfg)">\u2715</button></div>';
 }).join(''):'<div style="font-size:11px;color:var(--muted);padding:12px 0;">No saved configs yet \u2014 save one first, or import one from a file.</div>';
 overlay.innerHTML='<div class="cfg-modal"><h3>\uD83D\uDCC2 Load Configuration</h3>'+listHtml+
   '<div class="cfg-modal-btns" style="margin-top:8px;"><button class="cfg-modal-cancel-btn" onclick="document.getElementById(\'cfg-import-file\').click()">\u2B06 Import from file</button>'+
-  '<input type="file" id="cfg-import-file" accept=".json,application/json" style="display:none" onchange="importConfigV1(this)">'+
+  '<input type="file" id="cfg-import-file" accept=".xlsx,.xls,.json,application/json" style="display:none" onchange="importConfigV1(this)">'+
   '<button class="cfg-modal-cancel-btn" onclick="this.closest(\'.cfg-modal-overlay\').remove()">Close</button></div></div>';
 document.body.appendChild(overlay);
   overlay.addEventListener('keydown',function(e){if(e.key==='Escape')overlay.remove();});
@@ -1003,7 +1003,7 @@ function sanitizeSnapshotV1(s){
       color:/^#[0-9a-fA-F]{6}$/.test(String(at.color))?String(at.color):TYPE_COLORS[i%TYPE_COLORS.length],
       shiftTypes:(Array.isArray(at.shiftTypes)?at.shiftTypes:[]).filter(x=>SHIFTS.includes(x)),
       cols:(Array.isArray(at.cols)?at.cols:[]).slice(0,100).map(x=>str(x,60)).filter(Boolean),
-      brackets:(Array.isArray(at.brackets)?at.brackets:[]).slice(0,50).map(b=>({hours:num(b&&b.hours),amount:num(b&&b.amount)})),
+      brackets:((Array.isArray(at.brackets)&&at.brackets.length?at.brackets:[{hours:1,amount:0}])).slice(0,50).map(b=>({hours:num(b&&b.hours),amount:num(b&&b.amount)})),
       adjType:str(at.adjType||'Allowance',60),
       adjName:str(at.adjName||'Work Extension Allowance',80),
       adjCode:str(at.adjCode||'Allowance',60),
@@ -1017,32 +1017,181 @@ function sanitizeSnapshotV1(s){
   const mode=['perday','shifttype','accumulated'].includes(s.computeMode)?s.computeMode:'perday';
   return {version:'v1',allowanceTypes:types,eligFilters:elig,computeMode:mode};
 }
+// ─── Config as an Excel file (readable by anyone, and importable back into V1) ───
+const CFG_MODE_LABELS={perday:'Per Day',shifttype:'Per Shift Category',accumulated:'Per Period'};
+const CFG_MODE_EXPLAIN={
+  perday:'Each day\'s OT hours are matched to the brackets, and the daily amounts are added up for the period.',
+  shifttype:'OT hours are grouped by shift category (Regular / Rest Day / Holiday) for the whole period, and each group is matched to the brackets once.',
+  accumulated:'All OT hours in the period are added together and matched to the brackets once.'
+};
+function configToWorkbook(name,snap){
+  const wb=XLSX.utils.book_new();
+  const mode=snap.computeMode||'perday';
+  const elig=snap.eligFilters||[];
+  const eligText=elig.length?elig.map(f=>f.col+': '+(f.values.length?f.values.join(', '):'(all)')).join('   |   '):'None \u2014 all employees are included';
+  const ov=[
+    ['Allowance Toolkit \u2014 Bracket-Based OT Allowance (V1) \u2014 Configuration'],
+    [],
+    ['Config name',name],
+    ['Exported on',new Date().toLocaleDateString()],
+    ['Computation mode',CFG_MODE_LABELS[mode]||'Per Day',CFG_MODE_EXPLAIN[mode]||''],
+    ['Eligibility',eligText],
+    ['Allowance types',snap.allowanceTypes.map(t=>t.name).join(', ')],
+    [],
+    ['How to use this file'],
+    ['1.','Open the Allowance Toolkit (Bracket-Based OT Allowance).'],
+    ['2.','Click Load, then Import from file, and pick this Excel file.'],
+    ['3.','The settings appear in your Load list. Click the name to use them.'],
+    [],
+    ['You can change hours, amounts or allowed values in the other sheets before importing. Please keep the sheet names and column headings as they are.']
+  ];
+  const wsO=XLSX.utils.aoa_to_sheet(ov);
+  wsO['!cols']=[{wch:22},{wch:34},{wch:90}];
+  XLSX.utils.book_append_sheet(wb,wsO,'Overview');
+
+  const wsT=XLSX.utils.aoa_to_sheet([['Allowance Name','Color','Applies To','OT Columns Summed'],
+    ...snap.allowanceTypes.map(t=>[t.name,t.color,t.shiftTypes.join(', '),t.cols.join(', ')])]);
+  wsT['!cols']=[{wch:28},{wch:12},{wch:28},{wch:90}];
+  XLSX.utils.book_append_sheet(wb,wsT,'Allowance Types');
+
+  const brows=[['Allowance Name','Minimum OT Hours','Amount (\u20B1)']];
+  for(const t of snap.allowanceTypes){
+    for(const b of [...t.brackets].sort((a,c)=>a.hours-c.hours))brows.push([t.name,b.hours,b.amount]);
+  }
+  const wsB=XLSX.utils.aoa_to_sheet(brows);
+  wsB['!cols']=[{wch:28},{wch:18},{wch:14}];
+  XLSX.utils.book_append_sheet(wb,wsB,'Brackets');
+
+  const erows=[['Field','Allowed Value']];
+  for(const f of elig){
+    if(f.values.length)for(const v of f.values)erows.push([f.col,v]);
+    else erows.push([f.col,'']);
+  }
+  const wsE=XLSX.utils.aoa_to_sheet(erows);
+  wsE['!cols']=[{wch:28},{wch:36}];
+  XLSX.utils.book_append_sheet(wb,wsE,'Eligibility');
+  return wb;
+}
+function cfgSheet(wb,name){
+  const n=wb.SheetNames.find(s=>s.trim().toLowerCase()===name);
+  return n?wb.Sheets[n]:null;
+}
+function cfgTable(ws,key){
+  // rows under the heading row, as {heading: value}; the heading row can sit anywhere in the first few rows
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  const hi=rows.findIndex((r,i)=>i<6&&r.some(c=>String(c).trim().toLowerCase()===key));
+  if(hi<0)return null;
+  const head=rows[hi].map(c=>String(c).trim().toLowerCase());
+  return rows.slice(hi+1).map(r=>{const o={};head.forEach((h,i)=>{if(h)o[h]=r[i];});return o;})
+    .filter(o=>Object.values(o).some(v=>String(v).trim()!==''));
+}
+function cfgPick(o,prefix){const k=Object.keys(o).find(h=>h.startsWith(prefix));return k?o[k]:'';}
+function cfgNum(v){
+  if(typeof v==='number')return v;
+  const s=String(v==null?'':v).trim();
+  if(/^\d+:\d{2}$/.test(s)){const p=s.split(':').map(Number);return p[0]+p[1]/60;}
+  const n=parseFloat(s.replace(/[^\d.\-]/g,''));
+  return isFinite(n)?n:NaN;
+}
+function workbookToConfig(wb){
+  const wsT=cfgSheet(wb,'allowance types'),wsB=cfgSheet(wb,'brackets');
+  if(!wsT||!wsB)return {error:'shape'};
+  let name='',mode='perday';
+  const wsO=cfgSheet(wb,'overview');
+  if(wsO){
+    for(const r of XLSX.utils.sheet_to_json(wsO,{header:1,defval:''})){
+      const k=String(r[0]||'').replace(/:$/,'').trim().toLowerCase();
+      if(k==='config name')name=String(r[1]||'');
+      if(k==='computation mode'){
+        const m=String(r[1]||'').trim().toLowerCase();
+        mode={'per day':'perday','per shift category':'shifttype','per shift type':'shifttype','per period':'accumulated','total period':'accumulated'}[m]||'perday';
+      }
+    }
+  }
+  const tRows=cfgTable(wsT,'allowance name');
+  if(!tRows)return {error:'shape'};
+  const SH=['Regular','Rest Day','Holiday'];
+  const types=[],seen=new Set();
+  for(const o of tRows){
+    const nm=String(o['allowance name']||'').trim();
+    if(!nm)continue;
+    const key=nm.toLowerCase();
+    if(seen.has(key))return {error:'dupname',name:nm};
+    seen.add(key);
+    types.push({
+      _key:key,id:'a'+(types.length+1),name:nm,
+      color:String(o['color']||'').trim(),
+      shiftTypes:String(o['applies to']||'').split(/[,;\/]/).map(x=>x.trim()).filter(Boolean)
+        .map(x=>SH.find(s=>s.toLowerCase()===x.toLowerCase())).filter(Boolean),
+      cols:String(o['ot columns summed']||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean),
+      brackets:[],
+      adjType:'Allowance',adjName:nm,adjCode:'Allowance',beforeTax:'No',taxable:'Yes'
+    });
+  }
+  if(!types.length)return {error:'shape'};
+  const bRows=cfgTable(wsB,'allowance name')||[];
+  for(const o of bRows){
+    const nm=String(o['allowance name']||'').trim();
+    const t=types.find(x=>x._key===nm.toLowerCase());
+    if(!t)return {error:'bracketname',name:nm};
+    const hours=cfgNum(cfgPick(o,'minimum')),amount=cfgNum(cfgPick(o,'amount'));
+    if(isNaN(hours)||isNaN(amount))return {error:'badnumber',name:nm};
+    t.brackets.push({hours,amount});
+  }
+  const empty=types.find(t=>!t.brackets.length);
+  if(empty)return {error:'nobrackets',name:empty.name};
+  const eligFilters=[];
+  const wsE=cfgSheet(wb,'eligibility');
+  const eRows=wsE?(cfgTable(wsE,'field')||[]):[];
+  for(const o of eRows){
+    const col=String(o['field']||'').trim();
+    if(!col)continue;
+    let f=eligFilters.find(x=>x.col===col);
+    if(!f){f={col,values:[]};eligFilters.push(f);}
+    const v=String(cfgPick(o,'allowed')).trim();
+    if(v&&!f.values.includes(v))f.values.push(v);
+  }
+  types.forEach(t=>delete t._key);
+  return {name,snapshot:{version:'v1',allowanceTypes:types,eligFilters,computeMode:mode}};
+}
+function cfgErrorText(e){
+  if(e.error==='dupname')return 'Heads up! Two allowance types are both named "'+esc(e.name)+'". Give each one its own name.';
+  if(e.error==='bracketname')return 'Heads up! The Brackets sheet mentions "'+esc(e.name)+'", which isn\'t listed in Allowance Types.';
+  if(e.error==='badnumber')return 'Heads up! A bracket for "'+esc(e.name)+'" has hours or an amount that isn\'t a number.';
+  if(e.error==='nobrackets')return 'Heads up! "'+esc(e.name)+'" has no brackets. Add at least one row for it in the Brackets sheet.';
+  return 'Heads up! That Excel file isn\'t a config file from this tool. Please use a file downloaded from Load \u2192 \u2B07.';
+}
 function doExportConfigV1(name){
   const cfg=getAllConfigsV1()[name];
   if(!cfg||!cfg.snapshot){showToast('Config not found.','error',3000);return;}
-  const payload={app:'allowance-toolkit',tool:'v1',exportedAt:new Date().toISOString(),name:name,snapshot:cfg.snapshot};
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download='AllowanceToolkit_V1_Config_'+(cleanCfgName(name).replace(/[^\w.-]+/g,'_')||'config')+'.json';
-  document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  showToast('Config "'+esc(cleanCfgName(name))+'" downloaded. Send the file to your client \u2014 they can load it with Load \u2192 Import from file.','success',6000);
+  const snap=sanitizeSnapshotV1(cfg.snapshot)||cfg.snapshot;
+  const wb=configToWorkbook(name,snap);
+  XLSX.writeFile(wb,'AllowanceToolkit_V1_Config_'+(cleanCfgName(name).replace(/[^\w.-]+/g,'_')||'config')+'.xlsx');
+  showToast('Config "'+esc(cleanCfgName(name))+'" downloaded as an Excel file. Send it to your client \u2014 they load it with Load \u2192 Import from file.','success',6000);
 }
 function importConfigV1(input){
   const file=input.files&&input.files[0];
   input.value='';                                   // lets the same file be chosen again later
   if(!file)return;
-  if(file.size>1024*1024){showToast('Heads up! That file is too large to be a config file.','error',6000);return;}
+  if(file.size>2*1024*1024){showToast('Heads up! That file is too large to be a config file.','error',6000);return;}
+  const isExcel=/\.(xlsx|xls)$/i.test(file.name);
   const reader=new FileReader();
   reader.onload=function(e){
     let obj;
-    try{obj=JSON.parse(e.target.result);}
-    catch(_){showToast('Heads up! That file isn\'t a valid config file. Use a file downloaded from the Load \u2192 \u2B07 button.','error',7000);return;}
+    if(isExcel){
+      let wb;
+      try{wb=XLSX.read(e.target.result,{type:'array'});}
+      catch(_){showToast('Heads up! That file couldn\'t be opened. Please use a file downloaded from Load \u2192 \u2B07.','error',7000);return;}
+      const r=workbookToConfig(wb);
+      if(r.error){showToast(cfgErrorText(r),'error',8000);return;}
+      obj={name:r.name,snapshot:r.snapshot};
+    }else{
+      try{obj=JSON.parse(e.target.result);}
+      catch(_){showToast('Heads up! That file isn\'t a valid config file. Use a file downloaded from the Load \u2192 \u2B07 button.','error',7000);return;}
+    }
     const snap=sanitizeSnapshotV1(obj&&obj.snapshot?obj.snapshot:obj);
     if(!snap){showToast('Heads up! That doesn\'t look like a V1 (Bracket-Based) config file. Make sure it came from V1.','error',7000);return;}
-    let name=cleanCfgName(obj&&obj.name)||cleanCfgName(file.name.replace(/\.json$/i,'').replace(/^AllowanceToolkit_V1_Config_/,'').replace(/_/g,' '))||'Imported config';
+    let name=cleanCfgName(obj&&obj.name)||cleanCfgName(file.name.replace(/\.(json|xlsx|xls)$/i,'').replace(/^AllowanceToolkit_V1_Config_/,'').replace(/_/g,' '))||'Imported config';
     const configs=getAllConfigsV1();
     if(configs[name]){                              // never overwrite what's already saved
       let n=2,base=name+' (imported)';
@@ -1056,7 +1205,7 @@ function importConfigV1(input){
     setTimeout(loadConfigNamed,150);
   };
   reader.onerror=function(){showToast('Couldn\'t read that file. Please try again.','error',5000);};
-  reader.readAsText(file);
+  if(isExcel)reader.readAsArrayBuffer(file);else reader.readAsText(file);
 }
 function doLoadConfigV1(name){
   var configs=getAllConfigsV1();

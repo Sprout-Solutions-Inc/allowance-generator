@@ -7,7 +7,8 @@
 <title>Bracket-Based Overtime Allowance Generator | HR Tools</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Generate OT allowance reports from employee and attendance data. Supports payroll instruction and adjustment template exports.">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+<script src="xlsx.full.min.js"></script>
+<script>
 // ─── DateTime ───
 function updateDateTime(){
   const el=document.getElementById('datetime');
@@ -452,7 +453,7 @@ body{padding:10px;}
       <span id="config-label" style="font-size:10px;color:var(--muted);font-style:italic;"></span>
     </div>
 
-    <div class="privacy-note">Files are read in your browser and are not uploaded. Only tool usage (who, when, which tool) is logged. Handle employee data under your company policy and the Data Privacy Act. <a href="PRIVACY_POLICY_URL" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy policy</a></div>
+    <div class="privacy-note">Files are read in your browser and are not uploaded. Only tool usage (who, when, which tool) is logged. Handle employee data under your company policy and the Data Privacy Act. <a href="https://sprout.ph/privacy-policy/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy policy</a></div>
 
     <div>
       <div class="section-title">Eligibility Criteria</div>

@@ -89,6 +89,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   .pin-btn:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;}
   .pin-error{font-size:11px;color:#ef4444;margin-bottom:8px;min-height:16px;line-height:1.6;}
   .pin-hint{font-size:10px;color:var(--muted);margin-top:20px;line-height:1.6;border-top:1px solid var(--border);padding-top:14px;}
+.privacy-note{font-size:10px;line-height:1.4;color:#8a8f98;margin:8px 0 0;opacity:.9}
 </style>
 </head>
 <body>
@@ -120,6 +121,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
     </div>
     <div class="pin-error" id="pin-error"></div>
     <button class="pin-btn" id="pin-btn" onclick="submitAccess()">Continue</button>
+    <div class="privacy-note" style="text-align:center">By continuing you agree that your email and tool usage are logged for access control. <a href="PRIVACY_POLICY_URL" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy policy</a></div>
     <div class="pin-hint">First time or new device? Use your <u>PIN</u>.<br>Returning on this device? Use your <u>Email Address</u>.</div>
     <div style="margin-top:10px;"><button onclick="clearAndReset()" style="background:none;border:none;font-size:10px;color:var(--muted);cursor:pointer;text-decoration:underline;font-family:'Sora',sans-serif;">Not you? Clear session</button></div>
   </div>
@@ -150,7 +152,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
 
 <div class="tools-grid">
 
-  <a class="tool-card" id="hub-v1" href="ot_allowance_report.html">
+  <a class="tool-card" href="ot_allowance_report.html">
     <div class="tool-icon">📊</div>
     <div class="tool-badge badge-v1">V1 · Bracket-Based</div>
     <div class="tool-title">Bracket-Based Overtime Allowance Generator</div>
@@ -162,7 +164,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
     <div class="tool-arrow">Open tool →</div>
   </a>
 
-  <a class="tool-card v2" id="hub-v2" href="special_work_assignment.html">
+  <a class="tool-card v2" href="special_work_assignment.html">
     <div class="tool-icon">⏱️</div>
     <div class="tool-badge badge-v2">V2 · Per-Hour Rate</div>
     <div class="tool-title">Special Work Assignment Allowance Generator</div>
@@ -297,7 +299,7 @@ function checkPINAccess() {
   if (stored) {
     try {
       var s = JSON.parse(stored);
-      if (s.device_id === getDeviceId() && s.email) {
+      if (s.device_id === getDeviceId() && s.email && s.token && s.exp && s.exp > Date.now()) {
         SESSION_EMAIL = s.email;
         SESSION_DEVICE = s.device_id;
         hidePINGate(s.name, false);
@@ -371,6 +373,8 @@ function submitAccess() {
         name: data.name,
         device_id: getDeviceId(),
         access: data.access || 'V1,V2',
+        token: data.token || '',
+        exp: Date.now() + (data.token_days || 14) * 86400000,
         session_start: existingStart || Date.now()
       }));
       hidePINGate(data.name, !existingStart);
@@ -385,30 +389,20 @@ function submitAccess() {
 function applyAccessControl() {
   try {
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
-    var access = String(sess.access || 'V1,V2,V3').toUpperCase().split(',').map(function(x){return x.trim();});
-    var shown = 0;
-    ['V1','V2','V3'].forEach(function(t){
-      var card = document.getElementById('hub-' + t.toLowerCase());
-      if (!card) return;
-      var ok = access.indexOf(t) > -1;
-      card.style.display = ok ? '' : 'none';
-      if (ok) shown++;
-    });
-    var msg = document.getElementById('no-access-msg');
-    if (!shown) {
-      if (!msg) {
-        msg = document.createElement('div');
-        msg.id = 'no-access-msg';
-        msg.style.cssText = 'text-align:center;color:var(--muted);font-size:13px;padding:32px 16px;';
-        msg.textContent = 'No tools are assigned to your account yet. Please contact your administrator.';
-        document.querySelector('.tools-grid').appendChild(msg);
-      }
-    } else if (msg) { msg.remove(); }
+    var access = (sess.access || 'V1,V2,V3').toUpperCase();
+    var v1card = document.getElementById('hub-v1');
+    var v2card = document.getElementById('hub-v2');
+    var v3card = document.getElementById('hub-v3');
+    if (v1card) v1card.style.opacity = access.indexOf('V1') > -1 ? '1' : '0.3';
+    if (v1card) v1card.style.pointerEvents = access.indexOf('V1') > -1 ? '' : 'none';
+    if (v2card) v2card.style.opacity = access.indexOf('V2') > -1 ? '1' : '0.3';
+    if (v2card) v2card.style.pointerEvents = access.indexOf('V2') > -1 ? '' : 'none';
+    if (v3card) v3card.style.opacity = access.indexOf('V3') > -1 ? '1' : '0.3';
+    if (v3card) v3card.style.pointerEvents = access.indexOf('V3') > -1 ? '' : 'none';
   } catch(e) {}
 }
 
 function hidePINGate(name, isNew) {
-  applyAccessControl();
   var gate = document.getElementById('pin-gate');
   if (gate) gate.style.display = 'none';
   if (name && typeof showToast === 'function') {
@@ -437,7 +431,7 @@ function logSessionNow() {
   if (!duration) return;
   navigator.sendBeacon(SCRIPT_URL, JSON.stringify({
     action: 'log_session',
-    email: SESSION_EMAIL,
+    token: (function(){ try { return JSON.parse(localStorage.getItem('ot-pin-session')||'{}').token||''; } catch(e){ return ''; } })(),
     device_id: SESSION_DEVICE,
     duration: duration
   }));

@@ -256,6 +256,7 @@
   .footer-social:hover{color:var(--text);}
   .footer-social svg{width:16px;height:16px;fill:currentColor;}
   .footer-brand{font-size:10px;color:var(--muted);}
+.privacy-note{font-size:10px;line-height:1.4;color:#8a8f98;margin:8px 0 0;opacity:.9}
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@
         <div class="drop-label" id="adj-drop-label">Adjustment Template</div>
         <div class="drop-hint">Optional — fills your template in-place</div>
         <div class="drop-hint" style="color:#ef4444;font-weight:700;margin-top:2px">⚠ Extract from Sprout Payroll</div>
-        <div class="drop-filename" id="adj-filename"></div>
+      <div class="drop-filename" id="adj-filename"></div>
         <button class="remove-file-btn" onclick="removeAdjFile(event)">✕ Remove</button>
       </div>
     </div>
@@ -391,6 +392,8 @@
       <button class="cfg-btn" onclick="resetConfig()" title="Reset to defaults">↩ Reset</button>
       <span id="config-label" style="font-size:10px;color:var(--muted);font-style:italic;"></span>
     </div>
+
+    <div class="privacy-note">Files are read in your browser and are not uploaded. Only tool usage (who, when, which tool) is logged. Handle employee data under your company policy and the Data Privacy Act. <a href="PRIVACY_POLICY_URL" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy policy</a></div>
 
     <div>
       <div class="section-title">Allowance Types</div>
@@ -2314,13 +2317,13 @@ refreshAllowanceUI();
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8HHHyTdkqx-vh4nGT2ao3sxeX1yTygF-U7urREPeSyn23E6-zPZLtXozGGswihjvKEg/exec';
   try {
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
-    if (sess.email && sess.device_id) {
+    if (sess.token && sess.device_id) {
       var xhr = new XMLHttpRequest();
       xhr.open('POST', SCRIPT_URL, true);
       xhr.setRequestHeader('Content-Type', 'text/plain');
       xhr.send(JSON.stringify({
         action: 'log_tool_access',
-        email: sess.email,
+        token: sess.token,
         device_id: sess.device_id,
         tool: 'V3 - Daily Allowance Generator'
       }));
@@ -2333,13 +2336,13 @@ function logExport(exportType, configSnapshot){
   try {
     var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8HHHyTdkqx-vh4nGT2ao3sxeX1yTygF-U7urREPeSyn23E6-zPZLtXozGGswihjvKEg/exec';
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
-    if (!sess.email || !sess.device_id) return;
+    if (!sess.token || !sess.device_id) return;
     var xhr = new XMLHttpRequest();
     xhr.open('POST', SCRIPT_URL, true);
     xhr.setRequestHeader('Content-Type', 'text/plain');
     xhr.send(JSON.stringify({
       action: 'log_export',
-      email: sess.email,
+      token: sess.token,
       device_id: sess.device_id,
       tool: 'V3 - Daily Allowance Generator',
       export_type: exportType,
@@ -2353,12 +2356,13 @@ function logExport(exportType, configSnapshot){
   try {
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
     var access = (sess.access || '').toUpperCase(); // fail closed: no access data means no access, not full access
-    if (!sess.email || access.indexOf('V3') === -1) {
+    var loggedIn = !!(sess.email && sess.token && sess.exp > Date.now());
+    if (!loggedIn || access.indexOf('V3') === -1) {
       var denied = document.getElementById('access-denied');
       if (denied) denied.classList.add('show');
       var msg = document.getElementById('access-denied-msg');
-      if (msg && sess.email) msg.textContent = 'You don\'t have access to this tool. Contact your Customer Success Manager to request access.';
-      if (msg && !sess.email) msg.textContent = 'Please log in from the Hub first.';
+      if (msg && loggedIn) msg.textContent = 'You don\'t have access to this tool. Contact your Customer Success Manager to request access.';
+      if (msg && !loggedIn) msg.textContent = 'Please log in from the Hub first.';
     }
   } catch(e) {}
 })();

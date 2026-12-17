@@ -71,3 +71,27 @@ if (action === 'my_new_action') return respond(myNewFunction(data.some_field));
 ```
 
 Client-side (in the HTML files), sends are fire-and-forget with a `try/catch` — a typo in the action name, or a backend that hasn't been redeployed with the matching case, fails **silently** with no visible error to the user. If a new logging feature seems to "not be working," check here first: confirm the exact action string matches on both sides, and confirm the deployment was actually redeployed after the backend edit.
+
+
+## Security update (Dec 2026) — what changed and how to deploy
+
+**Deploy order matters: backend first, then the HTML files.**
+
+1. Apps Script editor → open `Code.gs` → replace everything with the new `Code.gs` → Save.
+2. Run `checkSetup` once (Run button). Approve permissions if asked. It should log OK for Users, Usage Log, Export Log and the signing secret.
+3. Deploy → Manage deployments → pencil icon → Version: **New version** → Deploy. Keep Execute as **Me** and Who has access **Anyone**. The web app URL does not change.
+4. Push the updated `index.html`, `ot_allowance_report.html`, `special_work_assignment.html`, `daily_allowance.html` to GitHub.
+5. Everyone logs in once more with their email (their old login has no token). Nothing else for them to do.
+
+**What it does now**
+- Login returns a signed token (valid 14 days). Logging calls need it; the name and email in the logs come from the token, not from the browser.
+- 5 wrong attempts from one device, or 8 on one email, locks that device or email for 15 minutes. 40 wrong PINs across everyone pauses PIN logins for 15 minutes.
+- A failed email login says the same thing whether the email exists or not.
+- PINs are no longer written to the Usage Log (column D shows "PIN").
+- All values written to the Sheet are trimmed, length-capped and protected against formulas.
+- Setting a user's Status to anything other than USED cancels their token straight away.
+- To log everyone out: Project Settings → Script Properties → delete `SESSION_SECRET`.
+
+**New PINs:** run `generatePins` in the editor (View → Logs) for random 8-character PINs. Paste them into the Users sheet, column C.
+
+**Known limits:** email login works only on the device registered when the PIN was used. Users with a blank Device column need a new PIN. The tools' access check (V1/V2/V3) is a front-end convenience; the backend only controls login and logging.

@@ -185,8 +185,6 @@ body{padding:10px;}
   .cfg-list-item-date{font-size:9px;color:var(--muted);}
   .cfg-list-item-del{background:none;border:none;cursor:pointer;color:#dc2626;font-size:12px;padding:2px 4px;opacity:.6;}
   .cfg-list-item-del:hover{opacity:1;}
-  .cfg-list-item-exp{background:none;border:none;cursor:pointer;color:var(--accent2);font-size:12px;padding:2px 4px;opacity:.7;}
-  .cfg-list-item-exp:hover{opacity:1;}
   .run-btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px);}
   .run-btn:disabled{opacity:.35;cursor:not-allowed;}
   .recalc-note{font-size:10px;color:var(--muted);text-align:center;margin-top:6px;}
@@ -221,17 +219,12 @@ body{padding:10px;}
   .toggle-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0 4px;transition:transform .2s;line-height:1;}
   .toggle-btn.open{transform:rotate(90deg);color:var(--accent2);}
   .emp-name{font-weight:600;}
-  .id-warn{margin:0 0 14px;padding:12px 14px;border:1px solid var(--accent3);background:rgba(245,158,11,.10);border-radius:10px;font-size:11px;color:var(--text);line-height:1.5;}
-  .id-warn-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;}
-  .id-warn-head b{color:var(--accent3);}
-  .id-warn ul{margin:8px 0 0 16px;padding:0;color:var(--muted);}
-  .id-warn li{margin:3px 0;}
-  .id-warn-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;line-height:1;}
-  .id-warn-badge{display:inline-block;margin-left:6px;color:var(--accent3);cursor:help;font-size:11px;}
   .emp-id{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px;}
   .grade-badge{display:inline-block;background:rgba(74,222,128,.12);color:var(--accent);font-family:'DM Mono',monospace;font-size:9px;padding:2px 7px;border-radius:20px;border:1px solid rgba(74,222,128,.25);}
-  /* Status bubble matches the grade bubble — same colour for every status */
-  .status-badge{display:inline-block;background:rgba(74,222,128,.12);color:var(--accent);font-family:'DM Mono',monospace;font-size:9px;padding:2px 7px;border-radius:20px;border:1px solid rgba(74,222,128,.25);}
+  .status-badge{display:inline-block;font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;}
+  .s-reg{background:rgba(56,189,248,.12);color:var(--accent2);}
+  .s-pro{background:rgba(245,158,11,.12);color:var(--accent3);}
+  .s-oth{background:rgba(107,116,148,.15);color:var(--muted);}
   .allow-val{font-family:'DM Mono',monospace;font-weight:700;}
   .allow-zero{color:var(--muted);}
 
@@ -347,6 +340,7 @@ body{padding:10px;}
   .access-denied-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;}
   .access-denied-sub{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:24px;}
   .access-denied-btn{padding:10px 24px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.privacy-note{font-size:10px;line-height:1.4;color:#8a8f98;margin:8px 0 0;opacity:.9}
 </style>
 </head>
 <body>
@@ -374,8 +368,6 @@ body{padding:10px;}
         <div class="modal-field"><label>Apply Before Tax</label><select id="m-adj-before-tax"><option value="No" selected>No</option><option value="Yes">Yes</option></select></div>
         <div class="modal-field"><label>Is Taxable</label><select id="m-adj-taxable"><option value="Yes" selected>Yes</option><option value="No">No</option></select></div>
       </div>
-      <div class="modal-section-label">Payout</div>
-      <div class="modal-field"><label>Adjustment Date</label><input id="m-adj-date" type="date"></div>
       <div class="modal-preview" id="adj-modal-preview"></div>
     </div>
     <div class="modal-actions">
@@ -447,7 +439,7 @@ body{padding:10px;}
         <div class="drop-label">Adjustment Template</div>
         <div class="drop-hint">Fresh template from Payrollpie — optional</div>
         <div class="drop-hint" style="color:#ef4444;font-weight:700;margin-top:2px">⚠ Extract from Sprout Payroll</div>
-        <div class="drop-filename" id="fn-adj"></div>
+      <div class="drop-filename" id="fn-adj"></div>
         <button class="remove-file-btn" onclick="removeFile(event,'adj')">✕ Remove</button>
       </div>
     </div>
@@ -459,6 +451,8 @@ body{padding:10px;}
       <button class="cfg-btn" onclick="clearConfig()">↩ Reset</button>
       <span id="config-label" style="font-size:10px;color:var(--muted);font-style:italic;"></span>
     </div>
+
+    <div class="privacy-note">Files are read in your browser and are not uploaded. Only tool usage (who, when, which tool) is logged. Handle employee data under your company policy and the Data Privacy Act. <a href="PRIVACY_POLICY_URL" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy policy</a></div>
 
     <div>
       <div class="section-title">Eligibility Criteria</div>
@@ -503,7 +497,6 @@ body{padding:10px;}
         <div class="state-sub">No employees matched the eligibility criteria.<br>Adjust filters and re-generate.</div>
       </div>
       <div id="results-section" style="display:none">
-<div id="id-mismatch-banner" style="display:none"></div>
         <div class="stats-row">
           <div class="stat-card"><div class="stat-label">Eligible</div><div class="stat-value" id="s-eligible">0</div></div>
           <div class="stat-card"><div class="stat-label">With Allowance</div><div class="stat-value" id="s-with-ot">0</div></div>
@@ -548,7 +541,7 @@ body{padding:10px;}
 // ════════════════════════════════════════════
 let sortField='name', sortDir='asc';
 let computeMode='perday';
-let empFile=null, attFile=null, allRecords=[], empRows=[], empColumns=[], attColumns=[], hasPayrollTypeCol=false;
+let empFile=null, attFile=null, allRecords=[], empRows=[], empColumns=[], attColumns=[];
 let eligFilters=[];
 
 // Allowance types — user-defined
@@ -672,7 +665,6 @@ function openAdjModal(){
     if(saved.beforeTax)document.getElementById('m-adj-before-tax').value=saved.beforeTax;
     if(saved.taxable)document.getElementById('m-adj-taxable').value=saved.taxable;
   }catch(e){if(typeof showToast==='function')showToast('An error occurred. Please try again.','warning',3000);}
-  document.getElementById('m-adj-date').value=adjTodayISO();   // always starts as today, never a stale saved date
   updateAdjModalPreview();
   document.getElementById('adj-modal').classList.add('open');
 }
@@ -688,226 +680,20 @@ function getAdjModalFields(){
     taxable:document.getElementById('m-adj-taxable').value,
   };
   try{localStorage.setItem('adj-modal-config',JSON.stringify(fields));}catch(e){if(typeof showToast==='function')showToast('An error occurred. Please try again.','warning',3000);}
-  const dEl=document.getElementById('m-adj-date');
-  return {...fields,adjDate:adjDateMMDDYYYY(dEl&&dEl.value)||adjDateMMDDYYYY(adjTodayISO())};
+  return fields;
 }
 function updateAdjModalPreview(){
   const f=getAdjModalFields();
   const el=document.getElementById('adj-modal-preview');
-  if(el)el.innerHTML='Each row will be written as: <b>'+f.adjType+'</b> — <b>'+f.adjName+'</b> (code <b>'+f.adjCode+'</b>), before-tax: <b>'+f.beforeTax+'</b>, taxable: <b>'+f.taxable+'</b>, date: <b>'+f.adjDate+'</b>.';
+  if(el)el.innerHTML='Each row will be written as: <b>'+f.adjType+'</b> — <b>'+f.adjName+'</b> (code <b>'+f.adjCode+'</b>), before-tax: <b>'+f.beforeTax+'</b>, taxable: <b>'+f.taxable+'</b>.';
 }
 document.getElementById('adj-modal').addEventListener('input', updateAdjModalPreview);
-// ════════════════════════════════════════════
-// ADJUSTMENT TEMPLATE EXPORT (Payrollpie "Import Adjustment")
-//  • columns are matched by header name, so both the older 10-column template and
-//    the current 18-column one (sheet "ProcessEmployeeImportAdjustment") work
-//  • one file per payroll type: Daily-paid and Monthly-paid are never mixed
-// ════════════════════════════════════════════
-const ADJ_FONT={name:'Calibri',sz:11};
-const ADJ_DEFAULT_RUN_TYPE='Normal/FinalPay/SpecialRun';
-// column key → the header text that column starts with (lower-case)
-const ADJ_COLS={status:'status',id:'employee id',name:'employee name',type:'adjustment type',adjName:'adjustment name',code:'adjustment code',date:'adjustment date',amount:'adjustment amount',remarks:'remarks',beforeTax:'apply before tax',taxable:'is taxable',runType:'payroll run type'};
-
-function classifyPayrollGroup(pt){
-  const p=String(pt||'').trim().toLowerCase();
-  if(p==='daily'||p==='hourly')return 'daily';
-  if(p==='monthly'||p==='semi-monthly'||p==='semimonthly'||p==='semi monthly')return 'monthly';
-  return null;
-}
-function adjNorm(v){return String(v==null?'':v).replace(/\s+/g,' ').trim().toLowerCase();}
-function adjCellVal(ws,r,c){const x=ws[XLSX.utils.encode_cell({r,c})];return x&&x.v!==undefined?x.v:'';}
-function adjTodayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function adjDateMMDDYYYY(iso){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||'');return m?m[2]+'/'+m[3]+'/'+m[1]:'';}
-
-// Built-in template (same layout as the Payrollpie file) used when no template is uploaded
-function adjDefaultWorkbook(){
-  const headers=['STATUS','Employee ID','Employee Name','Adjustment Type','Adjustment Name','Adjustment Code','Adjustment Date (mm/dd/yyyy)','Adjustment Amount','Remarks','Apply Before Tax','Is Taxable','Maximum Amount','Amount will  be divided per Period(Yes/No)','Apply Period','Has Monthly Limit','Date Issued (mm/dd/yyyy)','Principal Amount','Payroll Run Type'];
-  const note=[];note[11]='Negative amount (-) if loan';
-  const sample=['SAMPLE DATA','E0000001','Juan Dela Cruz','Allowance','Allowance','Allowance','01/01/2018',1000,'Allowance','Yes','Yes',10000,'No',1,'No','01/01/2018',10000,ADJ_DEFAULT_RUN_TYPE];
-  const title='Payrollpie One time adjustment worksheet: Fill out the fields below.  Then, upload this file to the \u201CUPLOAD ADJUSTMENTS\u201D section of Payrollpie';
-  const ws=XLSX.utils.aoa_to_sheet([[title],headers,note,sample]);
-  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:17}}];
-  ws['!cols']=[14,16,20,21,22,21,39,25,11,21,12,25,52,23,18,32,21,27].map(w=>({wch:w}));
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,ws,'ProcessEmployeeImportAdjustment');
-  return wb;
-}
-
-// Read a template workbook: find the sheet, the header row, the columns, and the rows
-function adjReadTemplate(wb){
-  const sheetName=wb.SheetNames.find(n=>/import\s*adjustment/i.test(n));
-  if(!sheetName)return {error:'nosheet',sheets:wb.SheetNames.slice()};
-  const ws=wb.Sheets[sheetName];
-  if(!ws||!ws['!ref'])return {error:'noheader',sheetName};
-  const range=XLSX.utils.decode_range(ws['!ref']);
-  let headerRow=-1;
-  for(let r=range.s.r;r<=Math.min(range.e.r,range.s.r+9)&&headerRow<0;r++){
-    for(let c=range.s.c;c<=range.e.c;c++){
-      if(adjNorm(adjCellVal(ws,r,c))==='employee id'){headerRow=r;break;}
-    }
-  }
-  if(headerRow<0)return {error:'noheader',sheetName};
-  const cols={};
-  for(const [key,start] of Object.entries(ADJ_COLS)){
-    for(let c=range.s.c;c<=range.e.c;c++){
-      const h=adjNorm(adjCellVal(ws,headerRow,c));
-      if(h===start||h.startsWith(start)){cols[key]=c;break;}
-    }
-  }
-  const missing=['id','name','amount'].filter(k=>cols[k]===undefined);
-  if(missing.length)return {error:'nocols',sheetName,missing:missing.map(k=>({id:'Employee ID',name:'Employee Name',amount:'Adjustment Amount'}[k]))};
-
-  // rows under the header: fixed rows (notes / SAMPLE DATA) stay on top, employee rows follow
-  const fixed=[],tplRows=[];
-  let seenEmp=false;
-  for(let r=headerRow+1;r<=range.e.r;r++){
-    const rowData={};
-    let hasVal=false;
-    for(let c=range.s.c;c<=range.e.c;c++){
-      const cell=ws[XLSX.utils.encode_cell({r,c})];
-      if(cell){rowData[c]={...cell};if(cell.v!==undefined&&String(cell.v).trim()!=='')hasVal=true;}
-    }
-    if(!hasVal)continue;                       // blank / formatting-only row
-    const status=cols.status!==undefined?String(adjCellVal(ws,r,cols.status)):'';
-    const empId=String(adjCellVal(ws,r,cols.id)).trim();
-    if(/sample/i.test(status)){fixed.push(rowData);continue;}
-    if(!empId){if(!seenEmp)fixed.push(rowData);continue;}
-    seenEmp=true;
-    tplRows.push({empId,rowData});
-  }
-  return {wb,ws,sheetName,range,headerRow,cols,fixed,tplRows};
-}
-
-function adjRemarks(r){
-  return allowanceTypes.filter(at=>(r.totalOTByType[at.id]||0)>0)
-    .map(at=>at.name+': '+toHHMM(r.totalOTByType[at.id]||0)).join(' | ');
-}
-function adjFillRow(rowData,cols,r,mf){
-  const put=(k,v,t)=>{if(cols[k]!==undefined)rowData[cols[k]]={t,v,s:{font:ADJ_FONT}};};
-  put('type',mf.adjType,'s');
-  put('adjName',mf.adjName,'s');
-  put('code',mf.adjCode,'s');
-  put('date',mf.adjDate,'s');
-  put('amount',r.totalAllow,'n');
-  put('remarks',adjRemarks(r),'s');
-  put('beforeTax',mf.beforeTax,'s');
-  put('taxable',mf.taxable,'s');
-  put('runType',ADJ_DEFAULT_RUN_TYPE,'s');
-}
-
-// Decide which rows go in the file for ONE payroll group
-function adjBuildOutput(tpl,rows,mf,hideZero){
-  const cols=tpl.cols;
-  const key=v=>String(v).trim().toLowerCase();
-  const byId=new Map(rows.map(r=>[key(r.employee_id),r]));
-  const listed=new Set(tpl.tplRows.map(t=>key(t.empId)));
-  const preListed=tpl.tplRows.length>0;        // older templates come with employees already listed
-  const withData=[],withoutData=[],zeroNew=[];
-  let matched=0,added=0;
-
-  for(const t of tpl.tplRows){
-    const r=byId.get(key(t.empId));
-    if(!r)continue;                            // belongs to the other payroll group (or isn't in the report)
-    if(r.totalAllow>0){adjFillRow(t.rowData,cols,r,mf);withData.push(t.rowData);matched++;}
-    else withoutData.push(t.rowData);
-  }
-  // Employees who aren't a row in the template at all get appended, never dropped
-  for(const r of rows){
-    if(listed.has(key(r.employee_id)))continue;
-    const hasAllow=r.totalAllow>0;
-    if(!hasAllow&&(preListed||hideZero))continue;
-    const rd={};
-    rd[cols.id]={t:'s',v:String(r.employee_id),s:{font:ADJ_FONT}};
-    rd[cols.name]={t:'s',v:r.name,s:{font:ADJ_FONT}};
-    adjFillRow(rd,cols,r,mf);
-    (hasAllow?withData:zeroNew).push(rd);
-    if(hasAllow)added++;
-  }
-  const out=hideZero?[...withData]:[...withData,...withoutData,...zeroNew];
-  return {out,matched,added,preListed,withoutCount:withoutData.length,exported:withData.length};
-}
-
-function adjWriteSheet(tpl,outRows){
-  const {ws,range,headerRow}=tpl;
-  for(let r=headerRow+1;r<=range.e.r;r++){
-    for(let c=range.s.c;c<=range.e.c;c++){const a=XLSX.utils.encode_cell({r,c});if(ws[a])delete ws[a];}
-  }
-  let rowIdx=headerRow+1;
-  for(const rd of [...tpl.fixed,...outRows]){
-    for(const [c,cell] of Object.entries(rd))ws[XLSX.utils.encode_cell({r:rowIdx,c:parseInt(c)})]={...cell};
-    rowIdx++;
-  }
-  ws['!ref']=XLSX.utils.encode_range({s:{r:range.s.r,c:range.s.c},e:{r:Math.max(rowIdx-1,headerRow),c:range.e.c}});
-}
-
-function adjErrorText(e){
-  if(e.error==='nosheet')return 'Heads up! This doesn\'t look like a Payrollpie Import Adjustment template \u2014 no "Import Adjustment" sheet was found (sheets in your file: '+e.sheets.join(', ')+'). Extract the template from Sprout Payroll and upload it again.';
-  if(e.error==='noheader')return 'Heads up! Couldn\'t find the "Employee ID" header row in the sheet "'+(e.sheetName||'')+'". Please upload the unedited Import Adjustment template from Sprout Payroll.';
-  if(e.error==='nocols')return 'Heads up! The template is missing required column(s): '+e.missing.join(', ')+'. Please upload the unedited Import Adjustment template from Sprout Payroll.';
-  if(e.error==='nomatch')return 'Heads up! None of the employees with allowance are listed in this template. Make sure you\'re using the template for the correct payroll period.';
-  return 'Something went wrong while building the Adjustment Template. Please try again.';
-}
-
-async function confirmAdjExport(){
+function confirmAdjExport(){
   closeAdjModal();
   const rows=getFiltered();
-  if(!rows.length){showToast('No employees match the current filters.','warning');return;}
-  if(!hasPayrollTypeCol){
-    showToast('Heads up! The Employee List has no Payroll Type column, so employees can\'t be split into Daily-paid and Monthly-paid files. Export the Employee List from Sprout HR with Payroll Type included and try again.','error',9000);
-    return;
-  }
-  const hideZero=!!(document.getElementById('hide-zero')&&document.getElementById('hide-zero').checked);
-  const mf=getAdjModalFields();
-
-  // Daily and Monthly are never mixed in one file (Hourly counts as Daily, Semi-Monthly as Monthly)
-  const daily=[],monthly=[],skipped=[];
-  for(const r of rows){
-    const g=classifyPayrollGroup(r.payrollType);
-    if(g==='daily')daily.push(r);
-    else if(g==='monthly')monthly.push(r);
-    else if(r.totalAllow>0)skipped.push(r.name||r.employee_id);
-  }
-  const jobs=[];
-  if(daily.length)jobs.push({label:'DailyPaid',title:'Daily-paid',rows:daily});
-  if(monthly.length)jobs.push({label:'MonthlyPaid',title:'Monthly-paid',rows:monthly});
-  if(!jobs.length){
-    showToast('Nothing to export \u2014 no employees have a Daily/Hourly or Monthly/Semi-Monthly Payroll Type.','error',6000);
-    return;
-  }
-
-  try{
-    // build every file first, so a bad template stops the export before anything downloads
-    for(const j of jobs){
-      const wb=adjFile?await readWb(adjFile):adjDefaultWorkbook();
-      j.tpl=adjReadTemplate(wb);
-      if(j.tpl.error){showToast(adjErrorText(j.tpl),'error',9000);return;}
-      j.res=adjBuildOutput(j.tpl,j.rows,mf,hideZero);
-    }
-    if(jobs[0].tpl.tplRows.length>0&&jobs.every(j=>j.res.matched===0)){
-      showToast(adjErrorText({error:'nomatch'}),'error',9000);
-      return;
-    }
-    const stamp=new Date().toISOString().slice(0,10);
-    for(const j of jobs){
-      adjWriteSheet(j.tpl,j.res.out);
-      XLSX.writeFile(j.tpl.wb,'AdjustmentTemplate_OTAllowance_'+j.label+'_'+stamp+'.xlsx',{cellStyles:true});
-    }
-    logExport('Adjustment Template', {version:'v1', allowanceTypes:allowanceTypes, eligFilters:eligFilters, computeMode:computeMode});
-
-    const part=l=>{const j=jobs.find(x=>x.label===l);return j?j.res.exported:0;};
-    const added=jobs.reduce((s,j)=>s+(j.res.preListed?j.res.added:0),0);
-    const without=jobs.reduce((s,j)=>s+j.res.withoutCount,0);
-    let msg='Exported '+part('DailyPaid')+' Daily-paid and '+part('MonthlyPaid')+' Monthly-paid employee(s) into '+jobs.length+' file(s).';
-    if(added>0)msg+=' '+added+' added \u2014 not in the uploaded template.';
-    if(without>0)msg+=' '+without+' without data '+(hideZero?'excluded':'grouped below')+'.';
-    showToast(msg,'success',7000);
-    idMismatchExportNote([...daily,...monthly]);
-    if(skipped.length){
-      showToast(skipped.length+' employee(s) with allowance were left out \u2014 no Payroll Type set (or an unrecognized one) in the Employee List: '+skipped.slice(0,5).join(', ')+(skipped.length>5?', \u2026':'')+'.','warning',10000);
-    }
-  }catch(err){
-    showToast('Something went wrong while building the Adjustment Template. Please try again.','error',6000);
-  }
+  if(!rows.length){showToast('No employees with allowance to export.','warning');return;}
+  if(adjFile){exportAdjustmentFromTemplate(rows,adjFile);}
+  else{exportAdjustmentEmbedded(rows);}
 }
 // Close modal on overlay click
 document.addEventListener('click',function(e){
@@ -963,249 +749,15 @@ function loadConfigNamed(){
   var overlay=document.createElement('div');
   overlay.className='cfg-modal-overlay';
   var listHtml=names.length?names.map(function(n){
-  var c=configs[n];
-  return '<div class="cfg-list-item" data-cfg="'+esc(n)+'" onclick="doLoadConfigV1(this.dataset.cfg)">'+
-    '<div><div class="cfg-list-item-name">'+esc(n)+'</div><div class="cfg-list-item-date">Saved: '+esc(c.savedAt||'')+'</div></div>'+
-    '<button class="cfg-list-item-exp" title="Download this config as an Excel file to share" onclick="event.stopPropagation();doExportConfigV1(this.closest(\'.cfg-list-item\').dataset.cfg)">\u2B07</button>'+
-    '<button class="cfg-list-item-del" title="Delete" onclick="event.stopPropagation();doDeleteConfigV1(this.closest(\'.cfg-list-item\').dataset.cfg)">\u2715</button></div>';
-}).join(''):'<div style="font-size:11px;color:var(--muted);padding:12px 0;">No saved configs yet \u2014 save one first, or import one from a file.</div>';
-overlay.innerHTML='<div class="cfg-modal"><h3>\uD83D\uDCC2 Load Configuration</h3>'+listHtml+
-  '<div class="cfg-modal-btns" style="margin-top:8px;"><button class="cfg-modal-cancel-btn" onclick="document.getElementById(\'cfg-import-file\').click()">\u2B06 Import from file</button>'+
-  '<input type="file" id="cfg-import-file" accept=".xlsx,.xls,.json,application/json" style="display:none" onchange="importConfigV1(this)">'+
-  '<button class="cfg-modal-cancel-btn" onclick="this.closest(\'.cfg-modal-overlay\').remove()">Close</button></div></div>';
-document.body.appendChild(overlay);
+    var c=configs[n];
+    return '<div class="cfg-list-item" onclick="doLoadConfigV1(\''+esc(n)+'\')">'+
+      '<div><div class="cfg-list-item-name">'+esc(n)+'</div><div class="cfg-list-item-date">Saved: '+(c.savedAt||'')+'</div></div>'+
+      '<button class="cfg-list-item-del" onclick="event.stopPropagation();doDeleteConfigV1(\''+esc(n)+'\')">✕</button></div>';
+  }).join(''):'<div style="font-size:11px;color:var(--muted);padding:12px 0;">No saved configs yet — save one first.</div>';
+  overlay.innerHTML='<div class="cfg-modal"><h3>📂 Load Configuration</h3>'+listHtml+
+    '<div class="cfg-modal-btns" style="margin-top:8px;"><button class="cfg-modal-cancel-btn" onclick="this.closest(\'.cfg-modal-overlay\').remove()">Close</button></div></div>';
+  document.body.appendChild(overlay);
   overlay.addEventListener('keydown',function(e){if(e.key==='Escape')overlay.remove();});
-}
-
-// ─── Share a config as a file ───
-function cleanCfgName(v){
-  // names end up in the list and in messages, so keep them plain text
-  // plain text only: tags/quotes/backslashes removed, but & and ' stay (names like "R&F" must survive)
-  return String(v==null?'':v).replace(/[\u0000-\u001f<>"`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,60);
-}
-function sanitizeSnapshotV1(s){
-  // Rebuild a config from scratch, keeping only expected fields and shapes,
-  // so a file from anywhere can never inject odd values into the page.
-  if(!s||typeof s!=='object'||s.version!=='v1'||!Array.isArray(s.allowanceTypes))return null;
-  if(!s.allowanceTypes.length||s.allowanceTypes.length>20)return null;
-  const str=(v,max)=>String(v==null?'':v).replace(/[\u0000-\u001f<>]/g,'').slice(0,max);   // plain text only: no control chars, no tags
-  const num=v=>{const n=Number(v);return isFinite(n)&&n>=0?n:0;};
-  const SHIFTS=['Regular','Rest Day','Holiday'];
-  const types=[];
-  for(let i=0;i<s.allowanceTypes.length;i++){
-    const at=s.allowanceTypes[i];
-    if(!at||typeof at!=='object')return null;
-    const id=/^[A-Za-z0-9_-]{1,40}$/.test(String(at.id))?String(at.id):'t'+(i+1);
-    if(types.some(t=>t.id===id))return null;
-    types.push({
-      id,
-      name:str(at.name,80)||'Allowance '+(i+1),
-      color:/^#[0-9a-fA-F]{6}$/.test(String(at.color))?String(at.color):TYPE_COLORS[i%TYPE_COLORS.length],
-      shiftTypes:(Array.isArray(at.shiftTypes)?at.shiftTypes:[]).filter(x=>SHIFTS.includes(x)),
-      cols:(Array.isArray(at.cols)?at.cols:[]).slice(0,100).map(x=>str(x,60)).filter(Boolean),
-      brackets:((Array.isArray(at.brackets)&&at.brackets.length?at.brackets:[{hours:1,amount:0}])).slice(0,50).map(b=>({hours:num(b&&b.hours),amount:num(b&&b.amount)})),
-      adjType:str(at.adjType||'Allowance',60),
-      adjName:str(at.adjName||'Work Extension Allowance',80),
-      adjCode:str(at.adjCode||'Allowance',60),
-      beforeTax:at.beforeTax==='Yes'?'Yes':'No',
-      taxable:at.taxable==='No'?'No':'Yes',
-    });
-  }
-  const elig=(Array.isArray(s.eligFilters)?s.eligFilters:[]).slice(0,20)
-    .filter(f=>f&&typeof f.col==='string')
-    .map(f=>({col:str(f.col,80),values:(Array.isArray(f.values)?f.values:[]).slice(0,500).map(v=>str(v,120))}));
-  const mode=['perday','shifttype','accumulated'].includes(s.computeMode)?s.computeMode:'perday';
-  return {version:'v1',allowanceTypes:types,eligFilters:elig,computeMode:mode};
-}
-// ─── Config as an Excel file (readable by anyone, and importable back into V1) ───
-const CFG_MODE_LABELS={perday:'Per Day',shifttype:'Per Shift Category',accumulated:'Per Period'};
-const CFG_MODE_EXPLAIN={
-  perday:'Each day\'s OT hours are matched to the brackets, and the daily amounts are added up for the period.',
-  shifttype:'OT hours are grouped by shift category (Regular / Rest Day / Holiday) for the whole period, and each group is matched to the brackets once.',
-  accumulated:'All OT hours in the period are added together and matched to the brackets once.'
-};
-function configToWorkbook(name,snap){
-  const wb=XLSX.utils.book_new();
-  const mode=snap.computeMode||'perday';
-  const elig=snap.eligFilters||[];
-  const eligText=elig.length?elig.map(f=>f.col+': '+(f.values.length?f.values.join(', '):'(all)')).join('   |   '):'None \u2014 all employees are included';
-  const ov=[
-    ['Allowance Toolkit \u2014 Bracket-Based OT Allowance (V1) \u2014 Configuration'],
-    [],
-    ['Config name',name],
-    ['Exported on',new Date().toLocaleDateString()],
-    ['Computation mode',CFG_MODE_LABELS[mode]||'Per Day',CFG_MODE_EXPLAIN[mode]||''],
-    ['Eligibility',eligText],
-    ['Allowance types',snap.allowanceTypes.map(t=>t.name).join(', ')],
-    [],
-    ['How to use this file'],
-    ['1.','Open the Allowance Toolkit (Bracket-Based OT Allowance).'],
-    ['2.','Click Load, then Import from file, and pick this Excel file.'],
-    ['3.','The settings appear in your Load list. Click the name to use them.'],
-    [],
-    ['You can change hours, amounts or allowed values in the other sheets before importing. Please keep the sheet names and column headings as they are.']
-  ];
-  const wsO=XLSX.utils.aoa_to_sheet(ov);
-  wsO['!cols']=[{wch:22},{wch:34},{wch:90}];
-  XLSX.utils.book_append_sheet(wb,wsO,'Overview');
-
-  const wsT=XLSX.utils.aoa_to_sheet([['Allowance Name','Color','Applies To','OT Columns Summed'],
-    ...snap.allowanceTypes.map(t=>[t.name,t.color,t.shiftTypes.join(', '),t.cols.join(', ')])]);
-  wsT['!cols']=[{wch:28},{wch:12},{wch:28},{wch:90}];
-  XLSX.utils.book_append_sheet(wb,wsT,'Allowance Types');
-
-  const brows=[['Allowance Name','Minimum OT Hours','Amount (\u20B1)']];
-  for(const t of snap.allowanceTypes){
-    for(const b of [...t.brackets].sort((a,c)=>a.hours-c.hours))brows.push([t.name,b.hours,b.amount]);
-  }
-  const wsB=XLSX.utils.aoa_to_sheet(brows);
-  wsB['!cols']=[{wch:28},{wch:18},{wch:14}];
-  XLSX.utils.book_append_sheet(wb,wsB,'Brackets');
-
-  const erows=[['Field','Allowed Value']];
-  for(const f of elig){
-    if(f.values.length)for(const v of f.values)erows.push([f.col,v]);
-    else erows.push([f.col,'']);
-  }
-  const wsE=XLSX.utils.aoa_to_sheet(erows);
-  wsE['!cols']=[{wch:28},{wch:36}];
-  XLSX.utils.book_append_sheet(wb,wsE,'Eligibility');
-  return wb;
-}
-function cfgSheet(wb,name){
-  const n=wb.SheetNames.find(s=>s.trim().toLowerCase()===name);
-  return n?wb.Sheets[n]:null;
-}
-function cfgTable(ws,key){
-  // rows under the heading row, as {heading: value}; the heading row can sit anywhere in the first few rows
-  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-  const hi=rows.findIndex((r,i)=>i<6&&r.some(c=>String(c).trim().toLowerCase()===key));
-  if(hi<0)return null;
-  const head=rows[hi].map(c=>String(c).trim().toLowerCase());
-  return rows.slice(hi+1).map(r=>{const o={};head.forEach((h,i)=>{if(h)o[h]=r[i];});return o;})
-    .filter(o=>Object.values(o).some(v=>String(v).trim()!==''));
-}
-function cfgPick(o,prefix){const k=Object.keys(o).find(h=>h.startsWith(prefix));return k?o[k]:'';}
-function cfgNum(v){
-  if(typeof v==='number')return v;
-  const s=String(v==null?'':v).trim();
-  if(/^\d+:\d{2}$/.test(s)){const p=s.split(':').map(Number);return p[0]+p[1]/60;}
-  const n=parseFloat(s.replace(/[^\d.\-]/g,''));
-  return isFinite(n)?n:NaN;
-}
-function workbookToConfig(wb){
-  const wsT=cfgSheet(wb,'allowance types'),wsB=cfgSheet(wb,'brackets');
-  if(!wsT||!wsB)return {error:'shape'};
-  let name='',mode='perday';
-  const wsO=cfgSheet(wb,'overview');
-  if(wsO){
-    for(const r of XLSX.utils.sheet_to_json(wsO,{header:1,defval:''})){
-      const k=String(r[0]||'').replace(/:$/,'').trim().toLowerCase();
-      if(k==='config name')name=String(r[1]||'');
-      if(k==='computation mode'){
-        const m=String(r[1]||'').trim().toLowerCase();
-        mode={'per day':'perday','per shift category':'shifttype','per shift type':'shifttype','per period':'accumulated','total period':'accumulated'}[m]||'perday';
-      }
-    }
-  }
-  const tRows=cfgTable(wsT,'allowance name');
-  if(!tRows)return {error:'shape'};
-  const SH=['Regular','Rest Day','Holiday'];
-  const types=[],seen=new Set();
-  for(const o of tRows){
-    const nm=String(o['allowance name']||'').trim();
-    if(!nm)continue;
-    const key=nm.toLowerCase();
-    if(seen.has(key))return {error:'dupname',name:nm};
-    seen.add(key);
-    types.push({
-      _key:key,id:'a'+(types.length+1),name:nm,
-      color:String(o['color']||'').trim(),
-      shiftTypes:String(o['applies to']||'').split(/[,;\/]/).map(x=>x.trim()).filter(Boolean)
-        .map(x=>SH.find(s=>s.toLowerCase()===x.toLowerCase())).filter(Boolean),
-      cols:String(o['ot columns summed']||'').split(/[,;]/).map(x=>x.trim()).filter(Boolean),
-      brackets:[],
-      adjType:'Allowance',adjName:nm,adjCode:'Allowance',beforeTax:'No',taxable:'Yes'
-    });
-  }
-  if(!types.length)return {error:'shape'};
-  const bRows=cfgTable(wsB,'allowance name')||[];
-  for(const o of bRows){
-    const nm=String(o['allowance name']||'').trim();
-    const t=types.find(x=>x._key===nm.toLowerCase());
-    if(!t)return {error:'bracketname',name:nm};
-    const hours=cfgNum(cfgPick(o,'minimum')),amount=cfgNum(cfgPick(o,'amount'));
-    if(isNaN(hours)||isNaN(amount))return {error:'badnumber',name:nm};
-    t.brackets.push({hours,amount});
-  }
-  const empty=types.find(t=>!t.brackets.length);
-  if(empty)return {error:'nobrackets',name:empty.name};
-  const eligFilters=[];
-  const wsE=cfgSheet(wb,'eligibility');
-  const eRows=wsE?(cfgTable(wsE,'field')||[]):[];
-  for(const o of eRows){
-    const col=String(o['field']||'').trim();
-    if(!col)continue;
-    let f=eligFilters.find(x=>x.col===col);
-    if(!f){f={col,values:[]};eligFilters.push(f);}
-    const v=String(cfgPick(o,'allowed')).trim();
-    if(v&&!f.values.includes(v))f.values.push(v);
-  }
-  types.forEach(t=>delete t._key);
-  return {name,snapshot:{version:'v1',allowanceTypes:types,eligFilters,computeMode:mode}};
-}
-function cfgErrorText(e){
-  if(e.error==='dupname')return 'Heads up! Two allowance types are both named "'+esc(e.name)+'". Give each one its own name.';
-  if(e.error==='bracketname')return 'Heads up! The Brackets sheet mentions "'+esc(e.name)+'", which isn\'t listed in Allowance Types.';
-  if(e.error==='badnumber')return 'Heads up! A bracket for "'+esc(e.name)+'" has hours or an amount that isn\'t a number.';
-  if(e.error==='nobrackets')return 'Heads up! "'+esc(e.name)+'" has no brackets. Add at least one row for it in the Brackets sheet.';
-  return 'Heads up! That Excel file isn\'t a config file from this tool. Please use a file downloaded from Load \u2192 \u2B07.';
-}
-function doExportConfigV1(name){
-  const cfg=getAllConfigsV1()[name];
-  if(!cfg||!cfg.snapshot){showToast('Config not found.','error',3000);return;}
-  const snap=sanitizeSnapshotV1(cfg.snapshot)||cfg.snapshot;
-  const wb=configToWorkbook(name,snap);
-  XLSX.writeFile(wb,'AllowanceToolkit_V1_Config_'+(cleanCfgName(name).replace(/[^\w.-]+/g,'_')||'config')+'.xlsx');
-  showToast('Config "'+esc(cleanCfgName(name))+'" downloaded as an Excel file. Send it to your client \u2014 they load it with Load \u2192 Import from file.','success',6000);
-}
-function importConfigV1(input){
-  const file=input.files&&input.files[0];
-  input.value='';                                   // lets the same file be chosen again later
-  if(!file)return;
-  if(file.size>2*1024*1024){showToast('Heads up! That file is too large to be a config file.','error',6000);return;}
-  const isExcel=/\.(xlsx|xls)$/i.test(file.name);
-  const reader=new FileReader();
-  reader.onload=function(e){
-    let obj;
-    if(isExcel){
-      let wb;
-      try{wb=XLSX.read(e.target.result,{type:'array'});}
-      catch(_){showToast('Heads up! That file couldn\'t be opened. Please use a file downloaded from Load \u2192 \u2B07.','error',7000);return;}
-      const r=workbookToConfig(wb);
-      if(r.error){showToast(cfgErrorText(r),'error',8000);return;}
-      obj={name:r.name,snapshot:r.snapshot};
-    }else{
-      try{obj=JSON.parse(e.target.result);}
-      catch(_){showToast('Heads up! That file isn\'t a valid config file. Use a file downloaded from the Load \u2192 \u2B07 button.','error',7000);return;}
-    }
-    const snap=sanitizeSnapshotV1(obj&&obj.snapshot?obj.snapshot:obj);
-    if(!snap){showToast('Heads up! That doesn\'t look like a V1 (Bracket-Based) config file. Make sure it came from V1.','error',7000);return;}
-    let name=cleanCfgName(obj&&obj.name)||cleanCfgName(file.name.replace(/\.(json|xlsx|xls)$/i,'').replace(/^AllowanceToolkit_V1_Config_/,'').replace(/_/g,' '))||'Imported config';
-    const configs=getAllConfigsV1();
-    if(configs[name]){                              // never overwrite what's already saved
-      let n=2,base=name+' (imported)';
-      name=base;
-      while(configs[name]){name=base+' '+n;n++;}
-    }
-    configs[name]={snapshot:snap,savedAt:new Date().toLocaleString()+' (imported)'};
-    setAllConfigsV1(configs);
-    document.querySelector('.cfg-modal-overlay')?.remove();
-    showToast('Config "'+esc(name)+'" imported. Open Load to use it.','success',5000);
-    setTimeout(loadConfigNamed,150);
-  };
-  reader.onerror=function(){showToast('Couldn\'t read that file. Please try again.','error',5000);};
-  if(isExcel)reader.readAsArrayBuffer(file);else reader.readAsText(file);
 }
 function doLoadConfigV1(name){
   var configs=getAllConfigsV1();
@@ -1412,79 +964,6 @@ function classifyShift(shift){
   return 'Regular';
 }
 
-// ─── OT window: the part of the actual log that is OT, not the whole log ───
-function parseClock(str){
-  // Every "hh:mm AM/PM" in the string, as minutes since midnight
-  const out=[];
-  const re=/(\d{1,2}):(\d{2})\s*([AP])M/gi;
-  let m;
-  while((m=re.exec(String(str||'')))){
-    let h=parseInt(m[1],10)%12;
-    if(m[3].toUpperCase()==='P')h+=12;
-    out.push(h*60+parseInt(m[2],10));
-  }
-  return out;
-}
-function fmtClock(mins){
-  const t=((mins%1440)+1440)%1440;
-  const h24=Math.floor(t/60),mm=t%60;
-  const h12=h24%12===0?12:h24%12;
-  return String(h12).padStart(2,'0')+':'+String(mm).padStart(2,'0')+' '+(h24>=12?'PM':'AM');
-}
-function dayOtColor(d){
-  // Palette colour of the first allowance type with OT on this day (user-chosen)
-  const at=allowanceTypes.find(a=>((d.byType||{})[a.id]||0)>0);
-  return at?at.color:'var(--accent)';
-}
-function otWindowText(d){
-  const logs=parseClock(d.biologs);
-  // Can't read the log → show it as-is rather than guess
-  if(logs.length<2||logs.length%2!==0)return d.biologs;
-  // Rest day / holiday / no scheduled shift: the whole actual log is OT
-  if(d.shiftType!=='Regular')return d.biologs;
-  const sh=parseClock(d.shift);
-  if(sh.length<2)return d.biologs;
-  const sStart=sh[0];
-  let sEnd=sh[1];
-  if(sEnd<=sStart)sEnd+=1440;                 // overnight shift
-  const inT=logs[0];                          // first clock-in
-  let outT=logs[logs.length-1];               // last clock-out
-  while(outT<=inT)outT+=1440;                 // clocked out after midnight
-  const wins=[];
-  if(inT<sStart)wins.push([inT,Math.min(sStart,outT)]);   // early-in OT
-  if(outT>sEnd)wins.push([Math.max(sEnd,inT),outT]);      // after-shift OT
-  const real=wins.filter(([a,b])=>b>a);
-  if(!real.length)return d.biologs;           // nothing detectable → keep the log
-  return real.map(([a,b])=>fmtClock(a)+' TO '+fmtClock(b)).join(', ');
-}
-
-// ─── ID / name mismatch check (Employee List vs Attendance Report) ───
-function nameTokens(s){
-  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-    .replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(t=>t.length>=2);
-}
-function namesPlausiblyMatch(a,b){
-  // Only flags a pair when the two names share NOT ONE word, so nicknames,
-  // middle names and spacing differences ("Delos" / "De Los") don't cause false alarms.
-  const ta=nameTokens(a),tb=nameTokens(b);
-  if(!ta.length||!tb.length)return true;
-  return ta.some(t=>tb.includes(t));
-}
-function renderIdMismatchBanner(list){
-  const el=document.getElementById('id-mismatch-banner');
-  if(!el)return;
-  if(!list.length){el.style.display='none';el.innerHTML='';return;}
-  const items=list.slice(0,10).map(r=>'<li><b>'+esc(r.employee_id)+'</b> \u2014 Employee List: \u201C'+esc(r.name)+'\u201D \u00B7 Attendance Report: \u201C'+esc(r.idMismatch)+'\u201D</li>').join('');
-  el.innerHTML='<div class="id-warn"><div class="id-warn-head"><div><b>\u26A0 ID mismatch</b> \u2014 '+list.length+' employee(s) have an ID that belongs to a different name in the Attendance Report. Their OT and allowance may really belong to someone else, so check these before exporting.</div>'+
-    '<button class="id-warn-x" title="Dismiss" onclick="document.getElementById(\'id-mismatch-banner\').style.display=\'none\'">\u2715</button></div>'+
-    '<ul>'+items+(list.length>10?'<li>\u2026and '+(list.length-10)+' more</li>':'')+'</ul></div>';
-  el.style.display='';
-}
-function idMismatchExportNote(rows){
-  const n=rows.filter(r=>r.idMismatch&&r.totalAllow>0).length;
-  if(n>0)showToast('\u26A0 '+n+' exported employee(s) have an ID/name mismatch between the Employee List and Attendance Report \u2014 check them before uploading.','warning',10000);
-}
-
 // ════════════════════════════════════════════
 // PARSE HELPERS
 // ════════════════════════════════════════════
@@ -1522,7 +1001,7 @@ function renderEligFilters(){
     return`<div class="filter-card">
       <div class="filter-card-head">
         <select onchange="changeFilterCol(${fi},this.value)">
-          ${[f.col,...getAvailableCols()].map(c=>`<option value="${esc(c)}" ${c===f.col?'selected':''}>${c}</option>`).join('')}
+          ${[f.col,...getAvailableCols()].map(c=>`<option value="${esc(c)}" ${c===f.col?'selected':''}>${esc(c)}</option>`).join('')}
         </select>
         <button class="rm-filter-btn" onclick="removeFilter(${fi})">×</button>
       </div>
@@ -1670,22 +1149,18 @@ async function processFiles(){
     const sumIdCol=sumRows.length?findCol(sumRows[0],['ID No','Employee ID','EmpID','ID']):null;
     const sumMap={};
     for(const row of sumRows){const id=String(row[sumIdCol]||'').trim();if(id)sumMap[id]=row;}
-    const sumFnCol=sumRows.length?findCol(sumRows[0],['First Name','FirstName','Given Name']):null;
-    const sumLnCol=sumRows.length?findCol(sumRows[0],['Last Name','LastName','Surname']):null;
-    const detNameMap={}; // empId → the name written in the Detailed sheet ("Last, First")
 
     // Parse Detailed sheet → per-day OT per allowance type → daily allowance
     const detWs=attWb.Sheets['Detailed']||attWb.Sheets[attWb.SheetNames[1]];
     const detRaw=detWs?XLSX.utils.sheet_to_json(detWs,{header:1,defval:''}):[];
     const detDayMap={}; // empId → [{date,day,shift,totalOT,byType,allowByType,dayAllow}]
-    let curId=null,curName='',inData=false;
+    let curId=null,inData=false;
     let detColMap={}; // column name → index
 
     for(const row of detRaw){
       const c0=String(row[0]||'').trim();
       const c1=String(row[1]||'').trim();
-      if(c0==='Name:'){curName=c1;continue;}
-      if(c0==='ID Number:'){curId=c1;inData=false;detDayMap[curId]=[];detNameMap[curId]=curName;continue;}
+      if(c0==='ID Number:'){curId=c1;inData=false;detDayMap[curId]=[];continue;}
       if(c0==='Date'&&String(row[7]||'').trim()==='Total OT'){
         inData=true;
         // Build column name → index map
@@ -1736,8 +1211,6 @@ async function processFiles(){
     const posCol   =findCol(smp,['Position','Job Title','Designation']);
     const gradeCol =findCol(smp,['Job Grade','JobGrade','Job Level','JobLevel','Level','Grade']);
     const statusCol=findCol(smp,['Employee Status','EmpStatus','Status','Employment Status']);
-    const payTypeCol=findCol(smp,['Payroll Type','PayrollType']);
-    hasPayrollTypeCol=!!payTypeCol;
 
     const eligible=empRows.filter(r=>{
       for(const f of eligFilters){if(!f.values.length)continue;const v=String(r[f.col]||'').trim();if(!f.values.includes(v))return false;}
@@ -1791,22 +1264,13 @@ async function processFiles(){
       }
       const totalAllow=Object.values(totalAllowByType).reduce((a,b)=>a+b,0);
 
-      // Same ID, different person? Compare the Employee List name with the name the attendance report has for that ID
-      const listName=`${emp[fnCol]||''} ${emp[lnCol]||''}`.trim();
-      const sumName=`${sumRow[sumFnCol]||''} ${sumRow[sumLnCol]||''}`.trim();
-      const attName=sumName||String(detNameMap[empId]||'').trim();
-      const hasAttendance=!!sumMap[empId]||!!detDayMap[empId];
-      const idMismatch=(hasAttendance&&attName&&listName&&!namesPlausiblyMatch(listName,attName))?attName:null;
-
       return{
         employee_id:empId,
-        idMismatch,
         name:`${emp[fnCol]||''} ${emp[lnCol]||''}`.trim(),
         department:String(emp[deptCol]||'—'),
         position:String(emp[posCol]||'—'),
         job_grade:gradeCol?parseFloat(emp[gradeCol]):0,
         status:String(emp[statusCol]||'—'),
-        payrollType:payTypeCol?String(emp[payTypeCol]||'').trim():'',
         days_present:parseInt(sumRow['Days Present']||0)||0,
         days:detDayMap[empId]||[],
         shiftRawTotals,
@@ -1818,9 +1282,6 @@ async function processFiles(){
     populateTableFilters();
     hide('state-placeholder');hide('state-empty');show('results-section');
     updateStats();renderTable();
-    const mismatched=allRecords.filter(r=>r.idMismatch);
-    renderIdMismatchBanner(mismatched);
-    if(mismatched.length)showToast('\u26A0 '+mismatched.length+' ID mismatch(es) found \u2014 see the warning at the top of the results.','warning',8000);
     const n=document.getElementById('recalc-note');n.textContent='Adjust settings and Re-generate to update';n.classList.remove('dirty');
 
   }catch(err){showToast('Error: '+err.message,'error',8000);}
@@ -1856,8 +1317,8 @@ function buildTableHeaders(){
 function populateTableFilters(){
   const depts=[...new Set(allRecords.map(r=>r.department).filter(d=>d&&d!=='—'))].sort();
   const stats=[...new Set(allRecords.map(r=>r.status).filter(s=>s&&s!=='—'))].sort();
-  document.getElementById('dept-filter').innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option>${esc(d)}</option>`).join('');
-  document.getElementById('status-filter').innerHTML='<option value="">All Statuses</option>'+stats.map(s=>`<option>${esc(s)}</option>`).join('');
+  document.getElementById('dept-filter').innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  document.getElementById('status-filter').innerHTML='<option value="">All Statuses</option>'+stats.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
 }
 
 function updateStats(){
@@ -1927,13 +1388,13 @@ function renderTable(){
             .map(at=>`<span style="font-family:'DM Mono',monospace;font-size:9px;font-weight:600;color:${at.color};margin-right:12px">${toHHMM(d.byType[at.id])}&nbsp;<span style="font-weight:400;color:var(--muted)">${esc(at.name)}</span>&nbsp;→&nbsp;₱${(d.allowByType[at.id]||0).toLocaleString()}</span>`)
             .join('');
           return`<tr class="${d.dayAllow>0&&computeMode==='perday'?'has-allow':''}">
-            <td>${d.date}</td>
-            <td>${d.day}</td>
+            <td>${esc(d.date)}</td>
+            <td>${esc(d.day)}</td>
             <td style="max-width:200px;font-size:9px;">
               <div style="color:var(--muted)">${esc(d.shift)}</div>
-              <div style="margin-top:2px;color:${d.biologs&&d.biologs.toUpperCase()!=='NO LOGS'?dayOtColor(d):'#dc2626'};font-weight:600">${esc(d.biologs?otWindowText(d):'NO LOGS')}</div>
+              <div style="margin-top:2px;color:${d.biologs&&d.biologs.toUpperCase()!=='NO LOGS'?'var(--accent)':'#dc2626'};font-weight:600">${esc(d.biologs||'NO LOGS')}</div>
             </td>
-            <td style="font-size:9px">${computeMode==='perday'?(typeBreakdown||'<span style="color:var(--muted)">—</span>'):computeMode==='shifttype'?`<span style="font-family:'DM Mono',monospace;font-size:9px;color:${d.shiftType==='Regular'?'#16a34a':d.shiftType==='Rest Day'?'#ca8a04':'#dc2626'};font-weight:600">${toHHMM(d.totalOT)} <span style="font-weight:400;color:var(--muted)">${d.shiftType||'Regular'}</span></span>`:`<span style="font-family:'DM Mono',monospace;font-size:9px;color:${dayOtColor(d)}">${toHHMM(d.totalOT)} OT rendered</span>`}</td>
+            <td style="font-size:9px">${computeMode==='perday'?(typeBreakdown||'<span style="color:var(--muted)">—</span>'):computeMode==='shifttype'?`<span style="font-family:'DM Mono',monospace;font-size:9px;color:${d.shiftType==='Regular'?'#16a34a':d.shiftType==='Rest Day'?'#ca8a04':'#dc2626'};font-weight:600">${toHHMM(d.totalOT)} <span style="font-weight:400;color:var(--muted)">${d.shiftType||'Regular'}</span></span>`:`<span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--accent2)">${toHHMM(d.totalOT)} OT rendered</span>`}</td>
             ${computeMode==='perday'?`<td class="r">${d.dayAllow>0?'<span style="font-family:\'DM Mono\',monospace;font-weight:700;color:var(--accent)">₱'+d.dayAllow.toLocaleString()+'</span>':'<span style="color:var(--muted)">₱0</span>'}</td>`:'<td class="r" style="color:var(--muted);font-style:italic;font-size:9px">—</td>'}
           </tr>`;
         }).join('')
@@ -1955,7 +1416,7 @@ function renderTable(){
     const totalTypeCols=2+allowanceTypes.length*2;
     const summaryRow=`<tr class="summary-row" onclick="toggleDetail(${ri})">
       <td><button class="toggle-btn" id="toggle-${ri}">▶</button></td>
-      <td><div class="emp-name">${esc(r.name)}${r.idMismatch?`<span class="id-warn-badge" title="${esc('ID '+r.employee_id+' belongs to \u201C'+r.idMismatch+'\u201D in the Attendance Report')}">\u26A0</span>`:''}</div><div class="emp-id">${esc(r.employee_id)}</div></td>
+      <td><div class="emp-name">${esc(r.name)}</div><div class="emp-id">${esc(r.employee_id)}</div></td>
       <td>${esc(r.department)}</td><td>${esc(r.position)}</td>
       <td><span class="grade-badge">L${r.job_grade}</span></td>
       <td><span class="status-badge ${sc}">${esc(r.status)}</span></td>
@@ -1972,7 +1433,7 @@ function renderTable(){
           <div class="detail-title">OT Days · ${esc(r.name)}</div>
           <table class="day-table" style="margin-bottom:14px">
             <thead><tr>
-              <th>Date</th><th>Day</th><th>Shift / OT Hours</th><th>Breakdown</th><th class="r">Day Allow</th>
+              <th>Date</th><th>Day</th><th>Shift / Actual Logs</th><th>Breakdown</th><th class="r">Day Allow</th>
             </tr></thead>
             <tbody>${dayRows}</tbody>
           </table>
@@ -2073,10 +1534,162 @@ function exportExcel(){
   ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:headerRowIdx,c:0},e:{r:totalRows-2,c:headers.length-1}})};
   XLSX.utils.book_append_sheet(wb,ws,'Allowance Summary');
   XLSX.writeFile(wb,'Allowance_Report_'+new Date().toISOString().slice(0,10)+'.xlsx');
-  idMismatchExportNote(rows);
   logExport('Excel Summary', {version:'v1', allowanceTypes:allowanceTypes, eligFilters:eligFilters, computeMode:computeMode});
 }
 
+
+// ════════════════════════════════════════════
+// EXPORT ADJUSTMENT TEMPLATE
+// ════════════════════════════════════════════
+function exportAdjustment(){
+  const rows=getFiltered();
+  if(!rows.length){showToast('No employees with allowance data to export.','warning',4000);return;}
+
+  // If user uploaded a fresh Payrollpie template, use it (fill in-place)
+  if(adjFile){
+    exportAdjustmentFromTemplate(rows,adjFile);
+  } else {
+    exportAdjustmentEmbedded(rows);
+  }
+}
+
+async function exportAdjustmentFromTemplate(rows,file){
+  const wb=await readWb(file);
+  const ws=wb.Sheets['ProcessPayrollImportAdjustment'];
+  if(!ws){showToast('Sheet "ProcessPayrollImportAdjustment" not found.','error');return;}
+
+  const DATA_FONT={name:'Calibri',sz:11};
+  const range=XLSX.utils.decode_range(ws['!ref']);
+
+  // Read all pre-filled rows from template (row 2 onwards)
+  const templateRows=[];
+  for(let r=2;r<=range.e.r;r++){
+    const rowData={};
+    for(let c=0;c<=range.e.c;c++){
+      const addr=XLSX.utils.encode_cell({r,c});
+      if(ws[addr])rowData[c]={...ws[addr]};
+    }
+    const statusCell=ws[XLSX.utils.encode_cell({r,c:0})];
+    const isSample=statusCell&&String(statusCell.v||'').includes('SAMPLE');
+    const idCell=ws[XLSX.utils.encode_cell({r,c:1})];
+    const empId=idCell&&idCell.v!==undefined?String(idCell.v).trim():'';
+    if(isSample){templateRows.push({empId,rowData,isSample:true});continue;}
+    templateRows.push({empId,rowData});
+  }
+
+  // Build lookup: which employees have allowances
+  const allowanceMap={};
+  for(const r of rows){
+    allowanceMap[r.employee_id.trim().toLowerCase()]=r;
+  }
+
+  const mf=getAdjModalFields();
+  let filled=0,missed=[];
+
+  // Separate into two groups: with data, without data
+  const withData=[], withoutData=[];
+  for(const tr of templateRows.filter(t=>!t.isSample)){
+    const key=tr.empId.toLowerCase();
+    const r=allowanceMap[key];
+    if(r&&r.totalAllow>0){
+      // Fill allowance data into row
+      const remarks=allowanceTypes.filter(at=>(r.totalOTByType[at.id]||0)>0)
+        .map(at=>at.name+': '+toHHMM(r.totalOTByType[at.id]||0)).join(' | ');
+      tr.rowData[3]={t:'s',v:mf.adjType,s:{font:DATA_FONT}};
+      tr.rowData[4]={t:'s',v:mf.adjName,s:{font:DATA_FONT}};
+      tr.rowData[5]={t:'s',v:mf.adjCode,s:{font:DATA_FONT}};
+      tr.rowData[6]={t:'n',v:r.totalAllow,s:{font:DATA_FONT}};
+      tr.rowData[7]={t:'s',v:remarks,s:{font:DATA_FONT}};
+      tr.rowData[8]={t:'s',v:mf.beforeTax,s:{font:DATA_FONT}};
+      tr.rowData[9]={t:'s',v:mf.taxable,s:{font:DATA_FONT}};
+      withData.push(tr);
+      filled++;
+    } else {
+      withoutData.push(tr);
+      if(tr.empId)missed.push(tr.empId);
+    }
+  }
+
+  if(filled===0){
+    showToast('No employees matched the template. Make sure you\'re using the correct payroll period template.','error',9000);
+    return;
+  }
+
+  // Clear all data rows in worksheet
+  for(let r=2;r<=range.e.r;r++){
+    for(let c=0;c<=range.e.c;c++){
+      const addr=XLSX.utils.encode_cell({r,c});
+      if(ws[addr])delete ws[addr];
+    }
+  }
+
+  // Write: with data first, then without data (unless hiding zero/no-data employees)
+  const hideZero=document.getElementById('hide-zero')&&document.getElementById('hide-zero').checked;
+  let rowIdx=2;
+  const sampleRows=templateRows.filter(t=>t.isSample);
+  const rowsToWrite=hideZero?[...sampleRows,...withData]:[...sampleRows,...withData,...withoutData];
+  for(const tr of rowsToWrite){
+    for(const [c,cell] of Object.entries(tr.rowData)){
+      const addr=XLSX.utils.encode_cell({r:rowIdx,c:parseInt(c)});
+      ws[addr]={...cell};
+    }
+    rowIdx++;
+  }
+
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rowIdx-1,c:range.e.c}});
+  XLSX.writeFile(wb,'AdjustmentTemplate_OTAllowance_'+new Date().toISOString().slice(0,10)+'.xlsx',{cellStyles:true});
+  logExport('Adjustment Template', {version:'v1', allowanceTypes:allowanceTypes, eligFilters:eligFilters, computeMode:computeMode});
+  showToast(hideZero
+    ? filled+' employee(s) with allowance exported. '+withoutData.length+' without data excluded.'
+    : filled+' employee(s) with allowance exported. '+withoutData.length+' without data grouped below.','success',6000);
+}
+
+function exportAdjustmentEmbedded(rows){
+  const ADJ_B64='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';
+  const bStr=atob(ADJ_B64);
+  const bytes=new Uint8Array(bStr.length);
+  for(let i=0;i<bStr.length;i++) bytes[i]=bStr.charCodeAt(i);
+
+  const wb=XLSX.read(bytes.buffer,{type:'array',cellStyles:true});
+  const ws=wb.Sheets['ProcessPayrollImportAdjustment'];
+
+  // Clear from row 3 onwards (keep title row 1 and header row 2)
+  const range=XLSX.utils.decode_range(ws['!ref']);
+  for(let r=2;r<=range.e.r;r++){
+    for(let c=0;c<=range.e.c;c++){
+      const addr=XLSX.utils.encode_cell({r,c});
+      if(ws[addr])delete ws[addr];
+    }
+  }
+
+  const DATA_FONT={name:'Calibri',sz:11};
+  let rowIdx=2; // row 3 (0-indexed)
+
+  for(const r of rows){
+    const remarks=allowanceTypes.filter(at=>(r.totalOTByType[at.id]||0)>0)
+      .map(at=>`${at.name}: ${toHHMM(r.totalOTByType[at.id]||0)}`).join(' | ');
+    [
+      {c:0,v:'',t:'s',s:{font:DATA_FONT}},
+      {c:1,v:r.employee_id,t:'s',s:{font:DATA_FONT}},
+      {c:2,v:r.name,t:'s',s:{font:DATA_FONT}},
+      {c:3,v:getAdjModalFields().adjType,t:'s',s:{font:DATA_FONT}},
+      {c:4,v:getAdjModalFields().adjName,t:'s',s:{font:DATA_FONT}},
+      {c:5,v:getAdjModalFields().adjCode,t:'s',s:{font:DATA_FONT}},
+      {c:6,v:r.totalAllow,t:'n',s:{font:DATA_FONT,numFmt:'#,##0.00'}},
+      {c:7,v:remarks,t:'s',s:{font:DATA_FONT}},
+      {c:8,v:getAdjModalFields().beforeTax,t:'s',s:{font:DATA_FONT}},
+      {c:9,v:getAdjModalFields().taxable,t:'s',s:{font:DATA_FONT}},
+    ].forEach(({c,v,t,s})=>{
+      const addr=XLSX.utils.encode_cell({r:rowIdx,c});
+      ws[addr]={t,v,s};
+    });
+    rowIdx++;
+  }
+
+  ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rowIdx-1,c:9}});
+  XLSX.writeFile(wb,'AdjustmentTemplate_OTAllowance_'+new Date().toISOString().slice(0,10)+'.xlsx',{cellStyles:true});
+  logExport('Adjustment Template', {version:'v1', allowanceTypes:allowanceTypes, eligFilters:eligFilters, computeMode:computeMode});
+}
 
 // ════════════════════════════════════════════
 // EXPORT PAYROLL INSTRUCTION (CIS template)
@@ -2115,7 +1728,6 @@ function exportPayroll(){
   }
   ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rowIdx-1,c:range.e.c}});
   XLSX.writeFile(wb,'Allowance_Payroll_Instruction_'+new Date().toISOString().slice(0,10)+'.xlsx',{cellStyles:true});
-  idMismatchExportNote(rows);
   logExport('Payroll Instruction', {version:'v1', allowanceTypes:allowanceTypes, eligFilters:eligFilters, computeMode:computeMode});
 }
 
@@ -2146,13 +1758,13 @@ autoLoadConfig();
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8HHHyTdkqx-vh4nGT2ao3sxeX1yTygF-U7urREPeSyn23E6-zPZLtXozGGswihjvKEg/exec';
   try {
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
-    if (sess.email && sess.device_id) {
+    if (sess.token && sess.device_id) {
       var xhr = new XMLHttpRequest();
       xhr.open('POST', SCRIPT_URL, true);
       xhr.setRequestHeader('Content-Type', 'text/plain');
       xhr.send(JSON.stringify({
         action: 'log_tool_access',
-        email: sess.email,
+        token: sess.token,
         device_id: sess.device_id,
         tool: 'V1 - Bracket-Based'
       }));
@@ -2165,13 +1777,13 @@ function logExport(exportType, configSnapshot){
   try {
     var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8HHHyTdkqx-vh4nGT2ao3sxeX1yTygF-U7urREPeSyn23E6-zPZLtXozGGswihjvKEg/exec';
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
-    if (!sess.email || !sess.device_id) return;
+    if (!sess.token || !sess.device_id) return;
     var xhr = new XMLHttpRequest();
     xhr.open('POST', SCRIPT_URL, true);
     xhr.setRequestHeader('Content-Type', 'text/plain');
     xhr.send(JSON.stringify({
       action: 'log_export',
-      email: sess.email,
+      token: sess.token,
       device_id: sess.device_id,
       tool: 'V1 - Bracket-Based',
       export_type: exportType,
@@ -2186,12 +1798,13 @@ function logExport(exportType, configSnapshot){
   try {
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
     var access = (sess.access || 'V1,V2').toUpperCase();
-    if (!sess.email || access.indexOf('V1') === -1) {
+    var loggedIn = !!(sess.email && sess.token && sess.exp > Date.now());
+    if (!loggedIn || access.indexOf('V1') === -1) {
       var denied = document.getElementById('access-denied');
       if (denied) denied.classList.add('show');
       var msg = document.getElementById('access-denied-msg');
-      if (msg && sess.email) msg.textContent = 'You don\'t have access to this tool. Contact your Customer Success Manager to request access.';
-      if (msg && !sess.email) msg.textContent = 'Please log in from the Hub first.';
+      if (msg && loggedIn) msg.textContent = 'You don\'t have access to this tool. Contact your Customer Success Manager to request access.';
+      if (msg && !loggedIn) msg.textContent = 'Please log in from the Hub first.';
     }
   } catch(e) {}
 })();

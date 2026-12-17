@@ -303,6 +303,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
   .access-denied-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px;}
   .access-denied-sub{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:24px;}
   .access-denied-btn{padding:10px 24px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+.privacy-note{font-size:10px;line-height:1.4;color:#8a8f98;margin:8px 0 0;opacity:.9}
 </style>
 </head>
 <body>
@@ -407,7 +408,7 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
         <div class="drop-label">Adjustment Template</div>
         <div class="drop-hint">Fresh template from Payrollpie — optional</div>
         <div class="drop-hint" style="color:#ef4444;font-weight:700;margin-top:2px">⚠ Extract from Sprout Payroll</div>
-        <div class="drop-filename" id="fn-adj"></div>
+      <div class="drop-filename" id="fn-adj"></div>
         <button class="remove-file-btn" onclick="removeFile(event,'adj')">✕ Remove</button>
       </div>
     </div>
@@ -421,6 +422,8 @@ body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-he
     </div>
 
     <!-- Eligibility -->
+    <div class="privacy-note">Files are read in your browser and are not uploaded. Only tool usage (who, when, which tool) is logged. Handle employee data under your company policy and the Data Privacy Act. <a href="PRIVACY_POLICY_URL" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacy policy</a></div>
+
     <div>
       <div class="section-title">Eligibility Criteria</div>
       <div class="elig-hint">Only employees matching <strong style="color:var(--text)">all</strong> active filters will be included. Upload employee file first.</div>
@@ -663,7 +666,7 @@ function renderEligFilters(){
     return`<div class="filter-card">
       <div class="filter-card-head">
         <select onchange="changeFilterCol(${fi},this.value)">
-          ${[f.col,...getAvailableCols()].map(c=>`<option value="${esc(c)}" ${c===f.col?'selected':''}>${c}</option>`).join('')}
+          ${[f.col,...getAvailableCols()].map(c=>`<option value="${esc(c)}" ${c===f.col?'selected':''}>${esc(c)}</option>`).join('')}
         </select>
         <button class="rm-filter-btn" onclick="removeFilter(${fi})">×</button>
       </div>
@@ -1011,8 +1014,8 @@ function hide(id){document.getElementById(id).style.display='none';}
 function populateTableFilters(){
   const depts=[...new Set(allRecords.map(r=>r.department).filter(d=>d&&d!=='—'))].sort();
   const stats=[...new Set(allRecords.map(r=>r.status).filter(s=>s&&s!=='—'))].sort();
-  document.getElementById('dept-filter').innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option>${d}</option>`).join('');
-  document.getElementById('status-filter').innerHTML='<option value="">All Statuses</option>'+stats.map(s=>`<option>${s}</option>`).join('');
+  document.getElementById('dept-filter').innerHTML='<option value="">All Departments</option>'+depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  document.getElementById('status-filter').innerHTML='<option value="">All Statuses</option>'+stats.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
 }
 
 function updateStats(){
@@ -1182,8 +1185,8 @@ function renderTable(){
           const label=d.dayType==='weekday'?'Weekday':'Weekend';
           const chip=`<span style="display:inline-block;font-family:'DM Mono',monospace;font-size:9px;font-weight:600;color:${color}">${toHHMM(d.totalOT)} <span style="font-weight:400;color:var(--muted)">${label}</span> → ₱${d.allow.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`;
           return`<tr class="${d.allow>0?'has-allow':''}">
-            <td>${d.date}</td><td>${d.day}</td>
-            <td style="font-size:9px;color:var(--muted);max-width:180px">${d.shift}</td>
+            <td>${esc(d.date)}</td><td>${esc(d.day)}</td>
+            <td style="font-size:9px;color:var(--muted);max-width:180px">${esc(d.shift)}</td>
             <td>${chip}</td>
             <td class="r">${d.allow>0?`<span style="font-family:'DM Mono',monospace;font-weight:700;color:${color}">₱${d.allow.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>`:'<span style="color:var(--muted)">₱0.00</span>'}</td>
           </tr>`;
@@ -1192,9 +1195,9 @@ function renderTable(){
 
     const summary=`<tr class="summary-row" onclick="toggleDetail(${ri})">
       <td><button class="toggle-btn" id="toggle-${ri}">▶</button></td>
-      <td><div class="emp-name">${r.name}</div><div class="emp-id">${r.employee_id}</div></td>
-      <td>${r.department}</td><td>${r.position}</td>
-      <td><span class="status-badge ${sc}">${r.status}</span></td>
+      <td><div class="emp-name">${esc(r.name)}</div><div class="emp-id">${esc(r.employee_id)}</div></td>
+      <td>${esc(r.department)}</td><td>${esc(r.position)}</td>
+      <td><span class="status-badge ${sc}">${esc(r.status)}</span></td>
       <td class="num" style="font-family:'DM Mono',monospace">₱${r.baseSalary.toLocaleString()}</td>
       <td class="num">${r.days_present}</td>
       <td class="num" style="${r.totalWdOT>0?'color:'+wdColor+';font-weight:600':'color:var(--muted)'}">${r.totalWdOT>0?toHHMM(r.totalWdOT):'—'}</td>
@@ -1208,7 +1211,7 @@ function renderTable(){
     const detail=`<tr class="detail-row" id="detail-${ri}">
       <td colspan="13">
         <div class="detail-inner">
-          <div class="detail-title">Daily OT Breakdown · ${r.name}
+          <div class="detail-title">Daily OT Breakdown · ${esc(r.name)}
             ${r.baseSalary>0?`<span style="font-weight:400;color:var(--muted);margin-left:12px">${payFreq==='monthly'?'Monthly Rate: ₱'+r.baseSalary.toLocaleString()+' → Daily: ₱'+(Math.round((r.baseSalary*12/(parseFloat(document.getElementById('we-days-year')?document.getElementById('we-days-year').value:264)||264))*100)/100).toLocaleString():'Base Salary: ₱'+r.baseSalary.toLocaleString()} → Hourly Rate: ₱${(getWeRate(r.baseSalary)/(parseFloat(document.getElementById('we-premium').value)||180)*100).toFixed(2)} × ${document.getElementById('we-premium').value||180}%</span>`:''}
           </div>
           <table class="day-table">
@@ -1707,13 +1710,13 @@ autoLoadConfig();
   var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8HHHyTdkqx-vh4nGT2ao3sxeX1yTygF-U7urREPeSyn23E6-zPZLtXozGGswihjvKEg/exec';
   try {
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
-    if (sess.email && sess.device_id) {
+    if (sess.token && sess.device_id) {
       var xhr = new XMLHttpRequest();
       xhr.open('POST', SCRIPT_URL, true);
       xhr.setRequestHeader('Content-Type', 'text/plain');
       xhr.send(JSON.stringify({
         action: 'log_tool_access',
-        email: sess.email,
+        token: sess.token,
         device_id: sess.device_id,
         tool: 'V2 - Special Work Assignment'
       }));
@@ -1726,13 +1729,13 @@ function logExport(exportType, configSnapshot){
   try {
     var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby8HHHyTdkqx-vh4nGT2ao3sxeX1yTygF-U7urREPeSyn23E6-zPZLtXozGGswihjvKEg/exec';
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
-    if (!sess.email || !sess.device_id) return;
+    if (!sess.token || !sess.device_id) return;
     var xhr = new XMLHttpRequest();
     xhr.open('POST', SCRIPT_URL, true);
     xhr.setRequestHeader('Content-Type', 'text/plain');
     xhr.send(JSON.stringify({
       action: 'log_export',
-      email: sess.email,
+      token: sess.token,
       device_id: sess.device_id,
       tool: 'V2 - Special Work Assignment',
       export_type: exportType,
@@ -1747,12 +1750,13 @@ function logExport(exportType, configSnapshot){
   try {
     var sess = JSON.parse(localStorage.getItem('ot-pin-session') || '{}');
     var access = (sess.access || 'V1,V2').toUpperCase();
-    if (!sess.email || access.indexOf('V2') === -1) {
+    var loggedIn = !!(sess.email && sess.token && sess.exp > Date.now());
+    if (!loggedIn || access.indexOf('V2') === -1) {
       var denied = document.getElementById('access-denied');
       if (denied) denied.classList.add('show');
       var msg = document.getElementById('access-denied-msg');
-      if (msg && sess.email) msg.textContent = 'You don\'t have access to this tool. Contact your Customer Success Manager to request access.';
-      if (msg && !sess.email) msg.textContent = 'Please log in from the Hub first.';
+      if (msg && loggedIn) msg.textContent = 'You don\'t have access to this tool. Contact your Customer Success Manager to request access.';
+      if (msg && !loggedIn) msg.textContent = 'Please log in from the Hub first.';
     }
   } catch(e) {}
 })();
